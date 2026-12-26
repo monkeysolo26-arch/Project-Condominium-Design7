@@ -1,3 +1,1594 @@
-d7-condominium/
-├── index.html          ← ไฟล์ที่ดาวน์โหลดไปจากแชตนี้
-└── d7/                 ← โฟลเดอร์รูป .webp ทั้งหมดของคุณ (คัดลอกจาก public/d7/)
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D7 Condominium — Lumina & Shadow Reflection | Architectural Monograph</title>
+  <meta name="description" content="Architectural Design Thesis Monograph by Phumin Sa-Ard (6481501117) — 30-Storey 3-Wing Stepped Condominium with Interactive 3D Solar Study." />
+
+  <!-- Google Fonts: Architectural Monograph Typography (EN + TH) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#141311',
+            'obsidian-soft': '#1c1a17',
+            ivory: '#efeae2',
+            'ivory-muted': '#a69f93',
+            bronze: '#c9a57c',
+            'bronze-dim': '#8c6f4e',
+          },
+          fontFamily: {
+            sans: ['"Space Grotesk"', '"Noto Sans Thai"', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', '"Noto Serif Thai"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --color-obsidian: #141311;
+      --color-obsidian-soft: #1c1a17;
+      --color-ivory: #efeae2;
+      --color-ivory-muted: #a69f93;
+      --color-bronze: #c9a57c;
+      --color-bronze-dim: #8c6f4e;
+    }
+
+    html, body {
+      background-color: var(--color-obsidian);
+      color: var(--color-ivory);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background-color: rgba(201, 165, 124, 0.35);
+      color: #efeae2;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--color-obsidian);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2a25;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-bronze-dim);
+    }
+
+    /* Architectural Blueprint Fallback Pattern */
+    .arch-grid-bg {
+      background-color: #181613;
+      background-image:
+        linear-gradient(rgba(201, 165, 124, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 165, 124, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"].solar-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(239, 234, 226, 0.14);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].solar-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #c9a57c;
+      border: 2px solid #141311;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(201, 165, 124, 0.55);
+    }
+    input[type="range"].solar-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #c9a57c;
+      border: 2px solid #141311;
+      cursor: pointer;
+    }
+
+    /* Light Compare Slider */
+    .compare-container {
+      position: relative;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .compare-handle-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(201, 165, 124, 0.9);
+      pointer-events: none;
+    }
+    .compare-handle-knob {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: rgba(20, 19, 17, 0.9);
+      border: 1.5px solid #c9a57c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c9a57c;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-ivory">
+
+  <!-- ====================================================================== -->
+  <!-- NAVIGATION HEADER                                                      -->
+  <!-- ====================================================================== -->
+  <header class="fixed inset-x-0 top-0 z-40 border-b border-ivory/10 bg-obsidian/80 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-10">
+      <a href="#cover" class="flex items-center gap-3">
+        <span class="font-mono text-xs tracking-[0.28em] text-bronze">D7</span>
+        <span class="h-3.5 w-px bg-ivory/20"></span>
+        <span class="font-serif text-lg tracking-wide text-ivory">Lumina &amp; Shadow Reflection</span>
+      </a>
+
+      <nav class="hidden items-center gap-8 font-mono text-[11px] tracking-[0.2em] text-ivory-muted uppercase md:flex">
+        <a href="#solar-3d" class="transition hover:text-bronze">01 Solar 3D</a>
+        <a href="#light-compare" class="transition hover:text-bronze">02 Dusk/Day</a>
+        <a href="#units" class="transition hover:text-bronze">03 Units</a>
+        <a href="#interiors" class="transition hover:text-bronze">04 Interiors</a>
+        <a href="#boards" class="transition hover:text-bronze">05 Plates</a>
+      </nav>
+
+      <button id="btn-open-cinema-nav"
+        class="inline-flex items-center gap-2 rounded-full border border-bronze/50 bg-bronze/10 px-4 py-1.5 font-mono text-[11px] tracking-[0.18em] text-bronze uppercase transition hover:bg-bronze hover:text-obsidian">
+        <i data-lucide="film" class="h-3.5 w-3.5"></i>
+        <span>Cinema</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 00: COVER / MONOGRAPH HERO                                     -->
+  <!-- ====================================================================== -->
+  <section id="cover" class="relative flex min-h-screen items-end border-b border-ivory/10 pt-24 pb-16">
+    <div class="absolute inset-0 overflow-hidden arch-grid-bg">
+      <img
+        src="./d7/hero-dusk.webp"
+        alt="D7 Condominium Exterior Dusk Perspective"
+        fetchpriority="high"
+        onerror="this.style.display='none'"
+        class="h-full w-full object-cover opacity-45"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/70 to-obsidian/35"></div>
+      <div class="pointer-events-none absolute -top-24 right-12 h-[420px] w-[420px] rounded-full bg-bronze/10 blur-[120px]"></div>
+    </div>
+
+    <div class="relative z-10 mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-12 lg:px-10">
+      <div class="lg:col-span-8">
+        <p class="hero-stagger font-mono text-xs tracking-[0.3em] text-bronze uppercase">
+          Architectural Design Thesis Monograph · 30 Storeys
+        </p>
+        <h1 class="hero-stagger mt-4 font-serif text-5xl leading-[1.03] tracking-tight text-ivory sm:text-7xl lg:text-8xl">
+          D7 Condominium
+          <span class="mt-2 block text-3xl italic text-bronze sm:text-5xl">
+            Lumina &amp; Shadow Reflection
+          </span>
+        </h1>
+        <p class="hero-stagger mt-6 max-w-xl text-base leading-relaxed text-ivory-muted">
+          งานออกแบบอาคารพักอาศัยสูง 30 ชั้น รูปทรง 3 ปีกเล่นระดับ ผสานผิวหินทราเวอร์ทีนและกระจก Curtain Wall เพื่อบันทึกจังหวะของแสงแดดและเงาตั้งแต่เช้าจรดพลบค่ำ
+        </p>
+
+        <div class="hero-stagger mt-8 flex flex-wrap items-center gap-4">
+          <button id="btn-open-cinema-hero"
+            class="inline-flex items-center gap-2.5 rounded-full bg-bronze px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-obsidian uppercase transition hover:bg-ivory">
+            <i data-lucide="film" class="h-4 w-4"></i>
+            <span>Launch 10-Scene Cinema</span>
+          </button>
+          <a href="#solar-3d"
+            class="inline-flex items-center gap-2 rounded-full border border-ivory/20 px-6 py-3 font-mono text-xs tracking-[0.18em] text-ivory uppercase transition hover:border-bronze hover:text-bronze">
+            <span>Explore 3D Solar Study</span>
+            <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Monograph Metadata Column -->
+      <div class="hero-stagger flex flex-col justify-end border-t border-ivory/15 pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+        <dl class="grid grid-cols-2 gap-y-5 font-mono text-xs">
+          <div>
+            <dt class="text-ivory-muted uppercase">Architect</dt>
+            <dd class="mt-1 text-ivory">Phumin Sa-Ard</dd>
+          </div>
+          <div>
+            <dt class="text-ivory-muted uppercase">Student ID</dt>
+            <dd class="mt-1 text-bronze">6481501117</dd>
+          </div>
+          <div>
+            <dt class="text-ivory-muted uppercase">Massing</dt>
+            <dd class="mt-1 text-ivory">3-Wing Stepped · 30F</dd>
+          </div>
+          <div>
+            <dt class="text-ivory-muted uppercase">Signature</dt>
+            <dd class="mt-1 text-ivory">30F Portal Crown</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 01: INTERACTIVE 3D TOWER & SOLAR STUDY                         -->
+  <!-- ====================================================================== -->
+  <section id="solar-3d" class="monograph-reveal border-b border-ivory/10 py-20 lg:py-28">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <span class="font-mono text-xs tracking-[0.26em] text-bronze uppercase">
+            Chapter 01 · Interactive Spatial Model
+          </span>
+          <h2 class="mt-2 font-serif text-4xl text-ivory md:text-5xl">
+            3D Solar Study &amp; Vertical Strata
+          </h2>
+        </div>
+
+        <!-- Mode Switcher: Render / Maquette / Exploded -->
+        <div id="mode-switcher" class="inline-flex rounded-full border border-ivory/15 bg-obsidian-soft p-1 font-mono text-xs">
+          <button data-mode="render" class="mode-btn rounded-full bg-bronze px-4 py-2 font-medium uppercase tracking-wider text-obsidian transition">
+            Render
+          </button>
+          <button data-mode="maquette" class="mode-btn rounded-full px-4 py-2 uppercase tracking-wider text-ivory-muted transition hover:text-ivory">
+            Maquette
+          </button>
+          <button data-mode="exploded" class="mode-btn rounded-full px-4 py-2 uppercase tracking-wider text-ivory-muted transition hover:text-ivory">
+            Exploded
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- 3D Canvas Stage -->
+        <div class="relative h-[540px] overflow-hidden rounded-2xl border border-ivory/10 bg-obsidian-soft lg:col-span-8 lg:h-[660px]">
+          <div id="three-stage" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
+
+          <!-- Floating Solar Telemetry Badge -->
+          <div class="pointer-events-none absolute top-4 left-4 rounded-xl border border-ivory/10 bg-obsidian/80 px-4 py-2.5 backdrop-blur-md">
+            <div class="flex items-center gap-2 font-mono text-xs text-bronze">
+              <i data-lucide="sun" class="h-3.5 w-3.5"></i>
+              <span id="telemetry-time">SOLAR TIME 16:48</span>
+            </div>
+            <div id="telemetry-phase" class="mt-0.5 font-mono text-[11px] text-ivory-muted">
+              Golden Dusk · Portal Crown Luminance
+            </div>
+          </div>
+
+          <div class="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 font-mono text-[11px] text-ivory-muted">
+            <i data-lucide="compass" class="h-3.5 w-3.5 text-bronze"></i>
+            <span>DRAG TO ORBIT · SCROLL TO ZOOM · CLICK STRATA TO INSPECT</span>
+          </div>
+        </div>
+
+        <!-- Right Control Column: Solar Slider + 9 Floor Zones -->
+        <div class="flex flex-col justify-between gap-6 rounded-2xl border border-ivory/10 bg-obsidian-soft/75 p-6 lg:col-span-4">
+          <!-- Solar Study Controls -->
+          <div class="border-b border-ivory/10 pb-6">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs tracking-[0.2em] text-bronze uppercase">
+                Solar Arc (07:00 – 18:30)
+              </span>
+              <button id="btn-sun-cycle"
+                class="inline-flex items-center gap-1.5 rounded-full border border-ivory/15 px-3 py-1 font-mono text-[11px] text-ivory transition hover:border-bronze hover:text-bronze">
+                <i data-lucide="play" class="h-3 w-3"></i>
+                <span>CYCLE</span>
+              </button>
+            </div>
+
+            <input id="solar-slider" type="range" min="7" max="18.5" step="0.1" value="16.8"
+              aria-label="Solar Study Time"
+              class="solar-slider mt-4 w-full cursor-pointer" />
+
+            <div class="mt-2 flex justify-between font-mono text-[10px] text-ivory-muted">
+              <span>07:00 DAWN</span>
+              <span>12:45 ZENITH</span>
+              <span>18:30 DUSK</span>
+            </div>
+          </div>
+
+          <!-- 9 Floor Zones Interactive Index (G – 30F) -->
+          <div class="flex-1">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] text-bronze uppercase">
+                <i data-lucide="layers" class="h-3.5 w-3.5"></i>
+                <span>9 Programmatic Zones</span>
+              </span>
+              <button id="btn-reset-zone" class="hidden font-mono text-[10px] text-ivory-muted underline hover:text-bronze">
+                RESET VIEW
+              </button>
+            </div>
+
+            <div id="zone-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 02: DUSK VS DAYLIGHT LIGHT COMPARE                             -->
+  <!-- ====================================================================== -->
+  <section id="light-compare" class="monograph-reveal border-b border-ivory/10 py-20 lg:py-28">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="mb-10 max-w-2xl">
+        <span class="font-mono text-xs tracking-[0.26em] text-bronze uppercase">
+          Chapter 02 · Luminance Comparison
+        </span>
+        <h2 class="mt-2 font-serif text-4xl text-ivory md:text-5xl">
+          Daylight Clarity &amp; Twilight Glow
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ivory-muted">
+          เลื่อนเปรียบเทียบคาแรกเตอร์ของอาคารระหว่างช่วงกลางวันที่เน้นผิวหินและเงาชัดเจน กับช่วงพลบค่ำที่กระจก Curtain Wall และ Portal Crown ชั้น 30 เปล่งแสงอุ่น
+        </p>
+      </div>
+
+      <div id="compare-stage" class="compare-container aspect-[16/9] w-full cursor-ew-resize overflow-hidden rounded-2xl border border-ivory/10 bg-obsidian-soft">
+        <!-- Base Layer: Dusk -->
+        <div class="absolute inset-0">
+          <img id="compare-img-dusk" src="./d7/render-dusk.webp" alt="D7 Condominium Dusk Render" loading="lazy" decoding="async"
+            class="h-full w-full object-cover" />
+          <div id="compare-fallback-dusk" class="hidden h-full w-full items-center justify-center bg-gradient-to-br from-[#12161f] via-[#1c1814] to-[#2e2014] p-8">
+            <div class="text-center">
+              <div class="font-mono text-xs tracking-[0.3em] text-bronze uppercase">18:30 TWILIGHT STUDY</div>
+              <div class="mt-2 font-serif text-3xl text-ivory sm:text-4xl">Dusk Illumination &amp; 30F Portal Glow</div>
+              <div class="mt-2 font-mono text-xs text-ivory-muted">Place render at ./d7/render-dusk.webp</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay Clipped Layer: Daylight -->
+        <div id="compare-clip" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 50% 0 0);">
+          <img id="compare-img-day" src="./d7/render-daylight.webp" alt="D7 Condominium Daylight Render" loading="lazy" decoding="async"
+            class="h-full w-full object-cover" />
+          <div id="compare-fallback-day" class="hidden h-full w-full items-center justify-center bg-gradient-to-br from-[#d9d2c5] via-[#bfb6a6] to-[#8f8576] p-8">
+            <div class="text-center">
+              <div class="font-mono text-xs tracking-[0.3em] text-obsidian uppercase">12:00 DAYLIGHT STUDY</div>
+              <div class="mt-2 font-serif text-3xl text-obsidian sm:text-4xl">Travertine Relief &amp; Crisp Architectural Shadow</div>
+              <div class="mt-2 font-mono text-xs text-obsidian/70">Place render at ./d7/render-daylight.webp</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Labels -->
+        <span class="pointer-events-none absolute top-4 left-4 rounded-full border border-ivory/20 bg-obsidian/75 px-3.5 py-1 font-mono text-[11px] tracking-widest text-ivory uppercase backdrop-blur-md">
+          Daylight
+        </span>
+        <span class="pointer-events-none absolute top-4 right-4 rounded-full border border-bronze/40 bg-obsidian/75 px-3.5 py-1 font-mono text-[11px] tracking-widest text-bronze uppercase backdrop-blur-md">
+          Dusk
+        </span>
+
+        <!-- Divider Handle -->
+        <div id="compare-line" class="compare-handle-line" style="left: 50%;">
+          <div class="compare-handle-knob">
+            <i data-lucide="move-horizontal" class="h-4 w-4"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 03: 4 UNIT TYPOLOGIES (32 – 120 SQ.M.)                         -->
+  <!-- ====================================================================== -->
+  <section id="units" class="monograph-reveal border-b border-ivory/10 py-20 lg:py-28">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <span class="font-mono text-xs tracking-[0.26em] text-bronze uppercase">
+            Chapter 03 · Residential Typologies
+          </span>
+          <h2 class="mt-2 font-serif text-4xl text-ivory md:text-5xl">
+            Four Spatial Configurations
+          </h2>
+        </div>
+
+        <div class="inline-flex rounded-full border border-ivory/15 bg-obsidian-soft p-1 font-mono text-xs">
+          <button id="btn-unit-plan" class="rounded-full bg-bronze px-4 py-2 font-medium uppercase tracking-wider text-obsidian transition">
+            2D Plan
+          </button>
+          <button id="btn-unit-axo" class="rounded-full px-4 py-2 uppercase tracking-wider text-ivory-muted transition hover:text-ivory">
+            3D Axonometric
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div id="unit-cards" class="space-y-3 lg:col-span-4"></div>
+
+        <div class="overflow-hidden rounded-2xl border border-ivory/10 bg-obsidian-soft p-4 lg:col-span-8">
+          <div id="unit-viewer" class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-obsidian arch-grid-bg"></div>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-2 font-mono text-xs text-ivory-muted">
+            <span id="unit-caption-name">Type A — Studio Lumina</span>
+            <span id="unit-caption-meta" class="text-bronze">32 SQ.M. · 2D ARCHITECTURAL PLAN</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 04: 6 INTERIOR PERSPECTIVES                                    -->
+  <!-- ====================================================================== -->
+  <section id="interiors" class="monograph-reveal border-b border-ivory/10 py-20 lg:py-28">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="mb-10">
+        <span class="font-mono text-xs tracking-[0.26em] text-bronze uppercase">
+          Chapter 04 · Interior Atmosphere
+        </span>
+        <h2 class="mt-2 font-serif text-4xl text-ivory md:text-5xl">
+          Materiality &amp; Filtered Daylight
+        </h2>
+      </div>
+      <div id="interiors-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 05: 5 ARCHITECTURAL PRESENTATION BOARDS                        -->
+  <!-- ====================================================================== -->
+  <section id="boards" class="monograph-reveal py-20 lg:py-28">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="mb-10">
+        <span class="font-mono text-xs tracking-[0.26em] text-bronze uppercase">
+          Chapter 05 · Technical Documentation
+        </span>
+        <h2 class="mt-2 font-serif text-4xl text-ivory md:text-5xl">
+          Architectural Presentation Boards
+        </h2>
+      </div>
+      <div id="boards-grid" class="grid gap-6 md:grid-cols-2"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-ivory/10 py-10">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 font-mono text-xs text-ivory-muted sm:flex-row lg:px-10">
+      <span>D7 CONDOMINIUM — LUMINA &amp; SHADOW REFLECTION</span>
+      <span>PHUMIN SA-ARD (6481501117)</span>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- FULLSCREEN 10-SCENE CINEMA OVERLAY                                     -->
+  <!-- ====================================================================== -->
+  <div id="cinema-modal" class="fixed inset-0 z-50 hidden flex-col bg-obsidian text-ivory" role="dialog" aria-modal="true">
+    <div class="relative flex-1 overflow-hidden">
+      <div id="cinema-stage" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/70"></div>
+
+      <!-- Top Bar -->
+      <div class="absolute inset-x-0 top-0 flex items-center justify-between px-6 py-5 md:px-10">
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs tracking-[0.25em] text-bronze uppercase">D7 Cinema Presentation</span>
+          <span class="hidden h-3 w-px bg-ivory/20 sm:inline-block"></span>
+          <span id="cinema-telemetry" class="hidden items-center gap-1.5 font-mono text-xs text-ivory-muted sm:inline-flex">
+            07:24 · RENDER
+          </span>
+        </div>
+
+        <button id="btn-close-cinema"
+          class="inline-flex items-center gap-2 rounded-full border border-ivory/15 bg-obsidian/70 px-4 py-2 font-mono text-xs tracking-wider text-ivory backdrop-blur-md transition hover:border-bronze hover:text-bronze">
+          <span>EXIT</span>
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <!-- Caption Overlay -->
+      <div class="pointer-events-none absolute inset-x-0 bottom-6 px-6 md:px-10">
+        <div class="mx-auto max-w-5xl">
+          <div class="mb-2 flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-bronze">
+            <span id="cinema-code">SCENE 01 / 10</span>
+            <span class="h-px w-8 bg-bronze/50"></span>
+            <span id="cinema-subth" class="text-ivory-muted">แสงแรกแห่งวันบนเปลือกอาคาร</span>
+          </div>
+          <h2 id="cinema-title" class="font-serif text-3xl tracking-tight text-ivory md:text-5xl">Dawn Awakening</h2>
+          <p id="cinema-narrative" class="mt-2 max-w-2xl text-sm leading-relaxed text-ivory-muted md:text-base"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrubbable 10-Scene Timeline Bar -->
+    <div class="border-t border-ivory/10 bg-obsidian-soft/95 px-6 py-4 backdrop-blur-md md:px-10">
+      <div class="mx-auto flex max-w-5xl flex-col gap-3">
+        <div id="cinema-segments" class="grid grid-cols-10 gap-1.5"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button id="btn-cinema-prev" class="rounded-full border border-ivory/15 p-2 text-ivory-muted transition hover:border-bronze hover:text-ivory" aria-label="Previous Scene">
+              <i data-lucide="skip-back" class="h-4 w-4"></i>
+            </button>
+            <button id="btn-cinema-toggle" class="inline-flex items-center gap-2 rounded-full bg-bronze px-4 py-2 font-mono text-xs font-medium tracking-wider text-obsidian transition hover:bg-ivory">
+              <i data-lucide="pause" class="h-3.5 w-3.5"></i>
+              <span>PAUSE</span>
+            </button>
+            <button id="btn-cinema-next" class="rounded-full border border-ivory/15 p-2 text-ivory-muted transition hover:border-bronze hover:text-ivory" aria-label="Next Scene">
+              <i data-lucide="skip-forward" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <div class="hidden font-mono text-[11px] tracking-wider text-ivory-muted md:block">
+            SPACE: PLAY/PAUSE · ←/→: SWITCH SCENE · DRAG: INSPECT 3D · ESC: CLOSE
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- PLATE LIGHTBOX MODAL                                                   -->
+  <!-- ====================================================================== -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/95 p-6 backdrop-blur-md">
+    <button id="btn-close-lightbox" class="absolute top-6 right-6 rounded-full border border-ivory/20 p-2.5 text-ivory transition hover:border-bronze hover:text-bronze" aria-label="Close Lightbox">
+      <i data-lucide="x" class="h-5 w-5"></i>
+    </button>
+    <div id="lightbox-card" class="max-h-[90vh] max-w-6xl overflow-hidden rounded-xl border border-ivory/15 bg-obsidian-soft">
+      <div id="lightbox-media" class="flex min-h-[280px] items-center justify-center bg-obsidian arch-grid-bg"></div>
+      <div class="border-t border-ivory/10 px-6 py-4">
+        <h3 id="lightbox-title" class="font-serif text-2xl text-ivory"></h3>
+        <p id="lightbox-caption" class="mt-1 text-xs text-ivory-muted"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION LOGIC (THREE.JS + SOLAR STUDY + CINEMA + MONOGRAPH UI)     -->
+  <!-- ====================================================================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // Initialize Lucide icons
+    if (window.lucide) window.lucide.createIcons();
+
+    /* ---------------------------------------------------------------------- */
+    /* 1. ARCHITECTURAL DATA (แก้ path ./d7/*.webp ให้ตรงกับชื่อไฟล์จริงได้)  */
+    /* ---------------------------------------------------------------------- */
+    const FLOOR_H = 0.68;
+
+    const TOWER_ZONES = [
+      { id: 'z-g', label: 'Grand Lobby & Reflection Court', floors: 'G – 1F', yStart: 0, height: 2 * FLOOR_H, hasWingB: true, hasWingC: true, isPodium: true },
+      { id: 'z-podium', label: 'Parking & Podium Landscape', floors: '2F – 5F', yStart: 2 * FLOOR_H, height: 4 * FLOOR_H, hasWingB: true, hasWingC: true, isPodium: true },
+      { id: 'z-6', label: 'Sanctuary Pool & Deck', floors: '6F – 7F', yStart: 6 * FLOOR_H, height: 2 * FLOOR_H, hasWingB: true, hasWingC: true },
+      { id: 'z-low', label: 'Lower Residential Wing', floors: '8F – 13F', yStart: 8 * FLOOR_H, height: 6 * FLOOR_H, hasWingB: true, hasWingC: true },
+      { id: 'z-mid1', label: 'Mid-Rise Setback Garden', floors: '14F – 18F', yStart: 14 * FLOOR_H, height: 5 * FLOOR_H, hasWingB: true, hasWingC: true },
+      { id: 'z-mid2', label: 'North Terrace & Residences', floors: '19F – 21F', yStart: 19 * FLOOR_H, height: 3 * FLOOR_H, hasWingB: true, hasWingC: false },
+      { id: 'z-high', label: 'High-Zone Executive Suites', floors: '22F – 24F', yStart: 22 * FLOOR_H, height: 3 * FLOOR_H, hasWingB: true, hasWingC: false },
+      { id: 'z-sky', label: 'Sky Villas & East Deck', floors: '25F – 28F', yStart: 25 * FLOOR_H, height: 4 * FLOOR_H, hasWingB: false, hasWingC: false },
+      { id: 'z-crown', label: 'Penthouse & 30F Portal Crown', floors: '29F – 30F', yStart: 29 * FLOOR_H, height: 2 * FLOOR_H, hasWingB: false, hasWingC: false, isCrown: true },
+    ];
+
+    const UNIT_TYPOLOGIES = [
+      { id: 'u1', name: 'Type A — Studio Lumina', typeTh: 'ยูนิตเริ่มต้นเน้นช่องแสงแนวตั้ง', area: '32 SQ.M.', beds: '1 Bed · 1 Bath', orientation: 'East Morning Light', planImg: './d7/unit-a-plan.webp', axoImg: './d7/unit-a-axo.webp' },
+      { id: 'u2', name: 'Type B — Corner Reflection', typeTh: 'ยูนิตมุมเปิดรับวิวสองด้าน', area: '54 SQ.M.', beds: '1 Bed Plus · 1 Bath', orientation: 'South-East Dual Aspect', planImg: './d7/unit-b-plan.webp', axoImg: './d7/unit-b-axo.webp' },
+      { id: 'u3', name: 'Type C — Terrace Residence', typeTh: 'ยูนิตครอบครัวพร้อมระเบียงลึกกันแดด', area: '86 SQ.M.', beds: '2 Beds · 2 Baths', orientation: 'West Sunset Fin', planImg: './d7/unit-c-plan.webp', axoImg: './d7/unit-c-axo.webp' },
+      { id: 'u4', name: 'Type D — Sky Villa Penthouse', typeTh: 'เพนต์เฮาส์ชั้นสูงใต้ Portal Crown', area: '120 SQ.M.', beds: '3 Beds · 3 Baths', orientation: '270° Panoramic Horizon', planImg: './d7/unit-d-plan.webp', axoImg: './d7/unit-d-axo.webp' },
+    ];
+
+    const INTERIOR_PLATES = [
+      { id: 'i1', title: 'Grand Arrival Lobby', caption: 'Travertine stone colonnade & double-volume daylight', src: './d7/interior-01.webp' },
+      { id: 'i2', title: 'Reflection Lounge', caption: 'Calm water court framing shadow choreography', src: './d7/interior-02.webp' },
+      { id: 'i3', title: 'Sanctuary Pool Deck', caption: '6F cantilevered edge looking over the city', src: './d7/interior-03.webp' },
+      { id: 'i4', title: 'Residence Living Room', caption: 'Warm bronze mullions & floor-to-ceiling glazing', src: './d7/interior-04.webp' },
+      { id: 'i5', title: 'Master Suite', caption: 'Filtered afternoon sun through recessed louvers', src: './d7/interior-05.webp' },
+      { id: 'i6', title: '30F Crown Sky Lounge', caption: 'Illuminated portal soffit above the skyline', src: './d7/interior-06.webp' },
+    ];
+
+    const ARCH_BOARDS = [
+      { id: 'b1', title: 'Plate 01 — Site Analysis & Solar Massing', caption: 'Urban context, wind corridor & sun-path diagram', src: './d7/board-01.webp' },
+      { id: 'b2', title: 'Plate 02 — Podium & Ground Floor Plan', caption: 'Drop-off circulation, reflection court & landscape', src: './d7/board-02.webp' },
+      { id: 'b3', title: 'Plate 03 — Typical & Setback Floor Plans', caption: '3-wing residential stacking (8F–28F)', src: './d7/board-03.webp' },
+      { id: 'b4', title: 'Plate 04 — Architectural Elevations', caption: 'North, South, East & West facade proportions', src: './d7/board-04.webp' },
+      { id: 'b5', title: 'Plate 05 — Longitudinal Section & 30F Crown', caption: 'Structural core, vertical strata & portal detail', src: './d7/board-05.webp' },
+    ];
+
+    const CINEMA_SCENES = [
+      { id: 1, code: '01', title: 'Dawn Awakening', subtitleTh: 'แสงแรกแห่งวันบนเปลือกอาคาร', narrative: 'Low-angle eastern sun grazes the travertine fins, carving deep vertical shadows across the three stepped wings.', durationSec: 6.5, sunHour: 7.4, mode: 'render', activeZoneIndex: null, camera: { position: [30, 14, 28], target: [0, 10.5, 0] } },
+      { id: 2, code: '02', title: 'Reflection Court & Arrival', subtitleTh: 'ลานน้ำสะท้อนแสงและทางเข้าหลักชั้น G', narrative: 'A calm linear reflection pool mirrors the rising bronze mullions and anchors the podium to the urban ground.', durationSec: 6.0, sunHour: 8.8, mode: 'render', activeZoneIndex: 0, camera: { position: [-10, 4.2, 20], target: [-0.5, 2.5, 2] } },
+      { id: 3, code: '03', title: 'Sanctuary Podium Deck', subtitleTh: 'สระว่ายน้ำและพื้นที่พักผ่อนระดับชั้น 6', narrative: 'Elevated above street level, the 6th-floor pool terrace frames an intimate urban oasis framed by sculpted limestone.', durationSec: 6.0, sunHour: 10.2, mode: 'render', activeZoneIndex: 2, camera: { position: [14, 9.5, 17], target: [1, 5.2, 2] } },
+      { id: 4, code: '04', title: 'Three-Wing Stepped Massing', subtitleTh: 'รูปทรง 3 ปีกเล่นระดับลดทอนความทึบตัน', narrative: 'Three interlocking volumes step down at 18F, 24F, and 30F, opening sky gardens and maximizing cross-ventilation.', durationSec: 6.5, sunHour: 11.8, mode: 'render', activeZoneIndex: null, camera: { position: [24, 24, -22], target: [0, 11.5, -1] } },
+      { id: 5, code: '05', title: 'Architectural Maquette Study', subtitleTh: 'การศึกษาสัดส่วนและเงาในโหมดโมเดลหุ่นจำลอง', narrative: 'Stripped to pure matte plaster massing, the sculptural dialogue of light and shadow becomes unmistakably legible.', durationSec: 6.5, sunHour: 13.4, mode: 'maquette', activeZoneIndex: null, camera: { position: [-24, 20, 22], target: [0, 11, 0] } },
+      { id: 6, code: '06', title: 'Vertical Strata — Exploded Diagram', subtitleTh: 'โครงสร้างการแบ่งโซน 9 ช่วงชั้นตั้งแต่ G ถึง 30F', narrative: 'Nine distinct programmatic strata separate vertically to reveal the transition from public podium to private sky villas.', durationSec: 7.0, sunHour: 14.5, mode: 'exploded', activeZoneIndex: 4, camera: { position: [34, 23, 30], target: [0, 15.5, 0] } },
+      { id: 7, code: '07', title: 'Mid-Rise Setback Terrace', subtitleTh: 'สวนลอยฟ้าและจุดเปลี่ยนสเกลอาคารชั้น 18–24', narrative: 'Recessed setbacks introduce layered greenery into the high-rise silhouette, softening the skyline edge.', durationSec: 6.0, sunHour: 15.8, mode: 'render', activeZoneIndex: 6, camera: { position: [19, 20.5, 11], target: [1.5, 16, 0] } },
+      { id: 8, code: '08', title: 'Golden Hour Facade', subtitleTh: 'แสงอาทิตย์ยามบ่ายแก่สะท้อนกระจก Curtain Wall', narrative: 'Warm western light sweeps across the glazed planes while recessed travertine fins deepen into rich bronze shadows.', durationSec: 6.5, sunHour: 17.2, mode: 'render', activeZoneIndex: null, camera: { position: [-26, 15, 19], target: [-1, 12.5, 0] } },
+      { id: 9, code: '09', title: '30F Portal Crown', subtitleTh: 'กรอบหลังคาสถาปัตยกรรมและแสงส่องสว่างชั้น 30', narrative: 'At the pinnacle, a monumental travertine portal frames the sky with an illuminated warm bronze soffit.', durationSec: 6.5, sunHour: 18.0, mode: 'render', activeZoneIndex: 8, camera: { position: [-14, 24.5, 16], target: [-1.5, 21.5, 0.5] } },
+      { id: 10, code: '10', title: 'Lumina & Shadow Reflection', subtitleTh: 'ภาพรวมโครงการยามพลบค่ำ — D7 Condominium', narrative: 'As twilight settles at 18:30, the illuminated interiors and glowing crown transform the tower into an urban lantern.', durationSec: 7.5, sunHour: 18.4, mode: 'render', activeZoneIndex: null, camera: { position: [26, 17, 29], target: [0, 11.5, 0] } },
+    ];
+
+    /* ---------------------------------------------------------------------- */
+    /* 2. PROCEDURAL PBR TEXTURES (TRAVERTINE + CURTAIN WALL GLASS)           */
+    /* ---------------------------------------------------------------------- */
+    function createArchTextures() {
+      const makeCanvas = (w, h) => {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        return [c, c.getContext('2d')];
+      };
+
+      const [travCanvas, tCtx] = makeCanvas(512, 512);
+      const [bumpCanvas, bCtx] = makeCanvas(512, 512);
+      tCtx.fillStyle = '#c8bfb0'; tCtx.fillRect(0, 0, 512, 512);
+      bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, 512, 512);
+
+      for (let y = 0; y < 512; y += 2) {
+        const tone = 186 + Math.sin(y * 0.09) * 10 + (Math.random() - 0.5) * 12;
+        tCtx.fillStyle = `rgb(${tone}, ${tone - 8}, ${tone - 20})`;
+        tCtx.fillRect(0, y, 512, 2);
+        const bVal = 124 + Math.sin(y * 0.14) * 14 + (Math.random() - 0.5) * 16;
+        bCtx.fillStyle = `rgb(${bVal}, ${bVal}, ${bVal})`;
+        bCtx.fillRect(0, y, 512, 2);
+      }
+
+      const rows = 8, cols = 4, rowH = 512 / rows, colW = 512 / cols;
+      tCtx.strokeStyle = 'rgba(42, 36, 30, 0.32)'; tCtx.lineWidth = 2;
+      bCtx.strokeStyle = '#303030'; bCtx.lineWidth = 3;
+
+      for (let r = 0; r < rows; r++) {
+        const y = r * rowH;
+        tCtx.beginPath(); tCtx.moveTo(0, y); tCtx.lineTo(512, y); tCtx.stroke();
+        bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(512, y); bCtx.stroke();
+        const stagger = (r % 2) * (colW * 0.5);
+        for (let c = 0; c <= cols; c++) {
+          const x = (c * colW + stagger) % 512;
+          tCtx.beginPath(); tCtx.moveTo(x, y); tCtx.lineTo(x, y + rowH); tCtx.stroke();
+          bCtx.beginPath(); bCtx.moveTo(x, y); bCtx.lineTo(x, y + rowH); bCtx.stroke();
+        }
+      }
+
+      const [glassCanvas, gCtx] = makeCanvas(512, 512);
+      const [roughCanvas, rCtx] = makeCanvas(512, 512);
+      const grad = gCtx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, '#1f2930'); grad.addColorStop(0.55, '#172026'); grad.addColorStop(1, '#12181d');
+      gCtx.fillStyle = grad; gCtx.fillRect(0, 0, 512, 512);
+      rCtx.fillStyle = '#202020'; rCtx.fillRect(0, 0, 512, 512);
+
+      const floorRows = 4, floorH = 512 / floorRows;
+      for (let f = 0; f < floorRows; f++) {
+        const fy = f * floorH;
+        gCtx.fillStyle = '#241f1b'; gCtx.fillRect(0, fy, 512, 18);
+        rCtx.fillStyle = '#b0b0b0'; rCtx.fillRect(0, fy, 512, 18);
+        const glow = gCtx.createLinearGradient(0, fy + 18, 0, fy + floorH);
+        glow.addColorStop(0, 'rgba(201, 165, 124, 0.14)');
+        glow.addColorStop(1, 'rgba(15, 20, 24, 0.05)');
+        gCtx.fillStyle = glow; gCtx.fillRect(0, fy + 18, 512, floorH - 18);
+      }
+
+      const mullions = 8, mullionW = 512 / mullions;
+      for (let m = 0; m < mullions; m++) {
+        const mx = m * mullionW;
+        gCtx.fillStyle = '#473c32'; gCtx.fillRect(mx, 0, 4, 512);
+        rCtx.fillStyle = '#909090'; rCtx.fillRect(mx, 0, 4, 512);
+      }
+
+      const cfg = (canvas, rx, ry, isColor) => {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(rx, ry);
+        tex.anisotropy = 8;
+        if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        return tex;
+      };
+
+      const travertineMap = cfg(travCanvas, 2, 5, true);
+      const travertineBump = cfg(bumpCanvas, 2, 5, false);
+      const curtainWallMap = cfg(glassCanvas, 2, 4, true);
+      const curtainWallRoughness = cfg(roughCanvas, 2, 4, false);
+
+      return {
+        travertineMap, travertineBump, curtainWallMap, curtainWallRoughness,
+        dispose() {
+          travertineMap.dispose();
+          travertineBump.dispose();
+          curtainWallMap.dispose();
+          curtainWallRoughness.dispose();
+        },
+      };
+    }
+
+    function formatSolarTime(hour) {
+      const h = Math.floor(hour);
+      const m = Math.round((hour - h) * 60);
+      const hh = String(m === 60 ? h + 1 : h).padStart(2, '0');
+      const mm = String(m === 60 ? 0 : m).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function getSolarPhase(hour) {
+      if (hour < 8.5) return 'Early Dawn · Low East Raking Light';
+      if (hour < 11.2) return 'Morning Illumination · Crisp Shadow Relief';
+      if (hour < 14.2) return 'Solar Zenith · Vertical Facade Depth';
+      if (hour < 16.8) return 'Afternoon Warmth · West Wing Reflection';
+      return 'Golden Dusk · Portal Crown Luminance';
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* 3. REUSABLE 3D ARCHITECTURAL SCENE ENGINE                              */
+    /* ---------------------------------------------------------------------- */
+    function createD7Scene(container, { onZoneClick } = {}) {
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#141311');
+      scene.fog = new THREE.Fog('#141311', 56, 135);
+
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 600;
+
+      const camera = new THREE.PerspectiveCamera(36, width / height, 0.5, 220);
+      camera.position.set(25, 16, 27);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Subtle offline environment reflections for Curtain Wall Glass
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = envRT.texture;
+      scene.environmentIntensity = 0.42;
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 12;
+      controls.maxDistance = 60;
+      controls.maxPolarAngle = Math.PI * 0.495;
+      controls.minPolarAngle = 0.18;
+      controls.target.set(0, 10.5, 0);
+
+      let userInteracting = false;
+      controls.addEventListener('start', () => { userInteracting = true; });
+      controls.addEventListener('end', () => { userInteracting = false; });
+
+      // Lighting Rig (Solar Study)
+      const hemiLight = new THREE.HemisphereLight('#c8d4e0', '#2b241d', 0.65);
+      scene.add(hemiLight);
+
+      const ambientLight = new THREE.AmbientLight('#e8dfd3', 0.25);
+      scene.add(ambientLight);
+
+      const sunLight = new THREE.DirectionalLight('#fff5e4', 2.4);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.near = 4;
+      sunLight.shadow.camera.far = 110;
+      sunLight.shadow.camera.left = -26;
+      sunLight.shadow.camera.right = 26;
+      sunLight.shadow.camera.top = 36;
+      sunLight.shadow.camera.bottom = -14;
+      sunLight.shadow.bias = -0.0003;
+      sunLight.shadow.normalBias = 0.04;
+      scene.add(sunLight);
+
+      const rimLight = new THREE.DirectionalLight('#7a8ea6', 0.48);
+      rimLight.position.set(-18, 16, -24);
+      scene.add(rimLight);
+
+      // Ground receiver plane for soft architectural grounding
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(140, 140),
+        new THREE.MeshStandardMaterial({ color: '#141311', roughness: 0.96, metalness: 0.02 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.71;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Procedural Textures & Materials
+      const textures = createArchTextures();
+      const mats = {
+        stone: new THREE.MeshStandardMaterial({
+          color: '#d2c9ba', map: textures.travertineMap, bumpMap: textures.travertineBump,
+          bumpScale: 0.06, roughness: 0.78, metalness: 0.06,
+        }),
+        glass: new THREE.MeshPhysicalMaterial({
+          color: '#2a3740', map: textures.curtainWallMap, roughnessMap: textures.curtainWallRoughness,
+          roughness: 0.16, metalness: 0.35, reflectivity: 0.95, clearcoat: 0.8, clearcoatRoughness: 0.15,
+          emissive: new THREE.Color('#d99b52'), emissiveIntensity: 0.2,
+        }),
+        bronze: new THREE.MeshStandardMaterial({ color: '#b89166', roughness: 0.34, metalness: 0.76 }),
+        bronzeHighlight: new THREE.MeshStandardMaterial({
+          color: '#e5be91', emissive: new THREE.Color('#c9a57c'), emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.7,
+        }),
+        greenery: new THREE.MeshStandardMaterial({ color: '#2f3d2f', roughness: 0.95, metalness: 0.02 }),
+        water: new THREE.MeshPhysicalMaterial({ color: '#18242b', roughness: 0.06, metalness: 0.15, reflectivity: 1.0, clearcoat: 1.0 }),
+        plinth: new THREE.MeshStandardMaterial({ color: '#1c1a17', roughness: 0.88, metalness: 0.08 }),
+        crownGlow: new THREE.MeshStandardMaterial({
+          color: '#e3bc8d', emissive: new THREE.Color('#e8a95f'), emissiveIntensity: 0.65, roughness: 0.3, metalness: 0.5,
+        }),
+      };
+
+      const towerRoot = new THREE.Group();
+      scene.add(towerRoot);
+
+      // Helper to add box mesh
+      const addBox = (parent, [w, h, d], [x, y, z], mat, { cast = true, receive = true, zoneIndex = null } = {}) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = cast;
+        mesh.receiveShadow = receive;
+        if (zoneIndex !== null) mesh.userData.zoneIndex = zoneIndex;
+        parent.add(mesh);
+        return mesh;
+      };
+
+      // Site Plinth & Reflection Pool
+      const siteGroup = new THREE.Group();
+      siteGroup.position.set(0, -0.35, 0);
+      addBox(siteGroup, [18, 0.7, 15], [0, 0, 0], mats.plinth);
+      addBox(siteGroup, [18.12, 0.03, 15.12], [0, 0.355, 0], mats.bronze, { cast: false });
+      addBox(siteGroup, [11.2, 0.04, 2.8], [-1.4, 0.37, 5.2], mats.water, { cast: false });
+      addBox(siteGroup, [3.2, 0.12, 4.2], [5.6, 0.42, 4.6], mats.greenery);
+      addBox(siteGroup, [2.2, 0.12, 9.5], [-6.8, 0.42, -1.2], mats.greenery);
+      towerRoot.add(siteGroup);
+
+      // Build 9 Programmatic Tower Zones (G – 30F)
+      const zoneGroups = [];
+      const zoneSlabs = [];
+
+      TOWER_ZONES.forEach((zone, idx) => {
+        const grp = new THREE.Group();
+        grp.position.y = zone.yStart;
+        const h = zone.height;
+        const midY = h / 2;
+        const slabs = [];
+
+        if (zone.isPodium) {
+          addBox(grp, [11.4, h - 0.08, 7.6], [0, midY, 0.2], mats.stone, { zoneIndex: idx });
+          addBox(grp, [9.8, h - 0.24, 0.14], [0, midY, 4.02], mats.glass, { zoneIndex: idx });
+          slabs.push(addBox(grp, [11.65, 0.1, 7.85], [0, h - 0.04, 0.2], mats.bronze, { zoneIndex: idx }));
+        } else {
+          // Central core
+          addBox(grp, [2.1, h, 2.8], [0, midY, -0.2], mats.stone, { zoneIndex: idx });
+
+          // Wing A — Primary West Tower (to 30F)
+          const wingA = new THREE.Group();
+          wingA.position.set(-2.15, 0, 0.55);
+          addBox(wingA, [3.35, h - 0.08, 4.95], [0, midY, 0], mats.glass, { zoneIndex: idx });
+          addBox(wingA, [0.26, h, 5.15], [-1.68, midY, 0], mats.stone, { zoneIndex: idx });
+          addBox(wingA, [0.22, h, 0.36], [-0.65, midY, 2.52], mats.stone, { zoneIndex: idx });
+          addBox(wingA, [0.22, h, 0.36], [0.75, midY, 2.52], mats.stone, { zoneIndex: idx });
+          slabs.push(addBox(wingA, [3.55, 0.09, 5.2], [0, h - 0.04, 0], mats.bronze, { zoneIndex: idx }));
+          grp.add(wingA);
+
+          // Wing B — East Stepped Wing (up to 24F)
+          if (zone.hasWingB) {
+            const wingB = new THREE.Group();
+            wingB.position.set(2.25, 0, -0.15);
+            addBox(wingB, [3.15, h - 0.08, 4.45], [0, midY, 0], mats.glass, { zoneIndex: idx });
+            addBox(wingB, [0.26, h, 4.65], [1.58, midY, 0], mats.stone, { zoneIndex: idx });
+            slabs.push(addBox(wingB, [3.35, 0.09, 4.72], [0, h - 0.04, 0], mats.bronze, { zoneIndex: idx }));
+            if (zone.id === 'z-high') {
+              addBox(wingB, [2.7, 0.12, 3.8], [0, h + 0.07, 0], mats.greenery, { cast: false, zoneIndex: idx });
+            }
+            grp.add(wingB);
+          }
+
+          // Wing C — North Setback Wing (up to 18F)
+          if (zone.hasWingC) {
+            const wingC = new THREE.Group();
+            wingC.position.set(0.15, 0, -2.55);
+            addBox(wingC, [3.2, h - 0.08, 2.9], [0, midY, 0], mats.glass, { zoneIndex: idx });
+            addBox(wingC, [3.36, h, 0.24], [0, midY, -1.46], mats.stone, { zoneIndex: idx });
+            slabs.push(addBox(wingC, [3.42, 0.09, 3.12], [0, h - 0.04, 0], mats.bronze, { zoneIndex: idx }));
+            if (zone.id === 'z-mid1') {
+              addBox(wingC, [2.6, 0.12, 2.3], [0, h + 0.07, 0], mats.greenery, { cast: false, zoneIndex: idx });
+            }
+            grp.add(wingC);
+          }
+
+          if (zone.id === 'z-6') {
+            addBox(grp, [6.4, 0.08, 1.4], [1.4, 0.08, 3.25], mats.water, { cast: false, zoneIndex: idx });
+          }
+
+          // Iconic 30F Portal Crown
+          if (zone.isCrown) {
+            const crown = new THREE.Group();
+            crown.position.set(-1.45, h, 0.45);
+            addBox(crown, [0.48, 2.5, 5.2], [-2.4, 1.25, 0], mats.stone, { zoneIndex: idx });
+            addBox(crown, [0.48, 2.5, 5.2], [2.4, 1.25, 0], mats.stone, { zoneIndex: idx });
+            addBox(crown, [5.55, 0.44, 5.45], [0, 2.48, 0], mats.stone, { zoneIndex: idx });
+            addBox(crown, [4.3, 0.06, 4.6], [0, 2.23, 0], mats.crownGlow, { cast: false, zoneIndex: idx });
+            addBox(crown, [3.6, 1.9, 3.5], [0, 0.95, -0.35], mats.glass, { zoneIndex: idx });
+            grp.add(crown);
+          }
+        }
+
+        towerRoot.add(grp);
+        zoneGroups.push(grp);
+        zoneSlabs.push(slabs);
+      });
+
+      // State inside scene
+      const state = {
+        mode: 'render',
+        sunHour: 16.8,
+        activeZoneIndex: null,
+        cameraPreset: null,
+      };
+
+      function applySolarAndMaterials() {
+        const isMaq = state.mode === 'maquette';
+        const t = THREE.MathUtils.clamp((state.sunHour - 7.0) / (18.5 - 7.0), 0, 1);
+        const azimuth = THREE.MathUtils.lerp(Math.PI * 0.14, Math.PI * 0.86, t);
+        const elevation = Math.sin(t * Math.PI) * 1.15 + 0.14;
+        const radius = 44;
+
+        const sx = Math.cos(azimuth) * Math.cos(elevation) * radius;
+        const sy = Math.sin(elevation) * radius;
+        const sz = Math.sin(azimuth) * Math.cos(elevation) * radius * 0.72;
+        sunLight.position.set(sx, sy, sz);
+        rimLight.position.set(-sx * 0.5, 16, -24);
+
+        const noonWeight = Math.sin(t * Math.PI);
+        const sunColor = new THREE.Color('#ff9b52').lerp(new THREE.Color('#fff7eb'), Math.pow(noonWeight, 0.55));
+        const skyColor = new THREE.Color('#2d374c').lerp(new THREE.Color('#c8d4e0'), noonWeight * 0.7);
+        const groundColor = new THREE.Color('#1c1713').lerp(new THREE.Color('#3b3228'), noonWeight);
+
+        sunLight.color.copy(sunColor);
+        sunLight.intensity = isMaq ? 1.9 + noonWeight * 1.3 : 1.55 + noonWeight * 2.15;
+        hemiLight.color.copy(skyColor);
+        hemiLight.groundColor.copy(groundColor);
+        hemiLight.intensity = isMaq ? 0.85 : 0.65;
+        ambientLight.intensity = 0.22 + noonWeight * 0.28;
+
+        let duskFactor = 0.08;
+        if (state.sunHour >= 16.5) duskFactor = THREE.MathUtils.clamp((state.sunHour - 16.5) / 1.8, 0, 1);
+        else if (state.sunHour <= 7.8) duskFactor = THREE.MathUtils.clamp((7.8 - state.sunHour) / 0.8, 0, 0.7);
+
+        // Update materials for Render vs Maquette
+        mats.stone.color.set(isMaq ? '#e8e2d7' : '#d2c9ba');
+        mats.stone.map = isMaq ? null : textures.travertineMap;
+        mats.stone.bumpMap = isMaq ? null : textures.travertineBump;
+        mats.stone.bumpScale = isMaq ? 0 : 0.06;
+        mats.stone.roughness = isMaq ? 0.92 : 0.78;
+        mats.stone.needsUpdate = true;
+
+        mats.glass.color.set(isMaq ? '#d5d0c7' : '#2a3740');
+        mats.glass.map = isMaq ? null : textures.curtainWallMap;
+        mats.glass.roughnessMap = isMaq ? null : textures.curtainWallRoughness;
+        mats.glass.roughness = isMaq ? 0.55 : 0.16;
+        mats.glass.metalness = isMaq ? 0.05 : 0.35;
+        mats.glass.emissiveIntensity = isMaq ? 0 : duskFactor * 0.52;
+        mats.glass.needsUpdate = true;
+
+        mats.bronze.color.set(isMaq ? '#bfb3a1' : '#b89166');
+        mats.bronze.roughness = isMaq ? 0.85 : 0.34;
+        mats.bronze.metalness = isMaq ? 0.08 : 0.76;
+
+        mats.greenery.color.set(isMaq ? '#d4cec3' : '#2f3d2f');
+        mats.water.color.set(isMaq ? '#cdc7bc' : '#18242b');
+        mats.plinth.color.set(isMaq ? '#24211d' : '#1c1a17');
+
+        // Highlight active zone slab
+        zoneSlabs.forEach((slabs, idx) => {
+          const m = state.activeZoneIndex === idx ? mats.bronzeHighlight : mats.bronze;
+          slabs.forEach((mesh) => { mesh.material = m; });
+        });
+      }
+
+      applySolarAndMaterials();
+
+      // Raycaster for clicking strata directly in 3D
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      const onPointerDown = (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      };
+      const onPointerUp = (e) => {
+        if (!onZoneClick) return;
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 6) return; // ignore orbit drags
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(towerRoot.children, true);
+        const hitWithZone = hits.find((h) => h.object.userData.zoneIndex !== undefined);
+        if (hitWithZone) {
+          onZoneClick(hitWithZone.object.userData.zoneIndex);
+        }
+      };
+
+      renderer.domElement.addEventListener('pointerdown', onPointerDown);
+      renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+      // Resize observer
+      const resizeObserver = new ResizeObserver(() => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+      resizeObserver.observe(container);
+
+      // Animation Loop
+      let rafId = 0;
+      const clock = new THREE.Clock();
+      const desiredPos = new THREE.Vector3();
+      const desiredTarget = new THREE.Vector3();
+
+      function animate() {
+        rafId = requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+
+        // Smooth exploded & active zone strata animation
+        TOWER_ZONES.forEach((zone, idx) => {
+          const grp = zoneGroups[idx];
+          const explodeOffset = state.mode === 'exploded' ? idx * 1.05 : 0;
+          const activeLift = state.activeZoneIndex === idx ? 0.25 : 0;
+          const targetY = zone.yStart + explodeOffset + activeLift;
+          grp.position.y = THREE.MathUtils.damp(grp.position.y, targetY, 5.5, dt);
+
+          const targetScale = state.activeZoneIndex === idx ? 1.025 : 1.0;
+          const nextScale = THREE.MathUtils.damp(grp.scale.x, targetScale, 6, dt);
+          grp.scale.set(nextScale, 1, nextScale);
+        });
+
+        // Subtle 30F Portal Crown soffit pulse at dusk
+        let duskFactor = 0.08;
+        if (state.sunHour >= 16.5) duskFactor = THREE.MathUtils.clamp((state.sunHour - 16.5) / 1.8, 0, 1);
+        else if (state.sunHour <= 7.8) duskFactor = THREE.MathUtils.clamp((7.8 - state.sunHour) / 0.8, 0, 0.7);
+        const pulse = 0.85 + Math.sin(elapsed * 1.4) * 0.15;
+        mats.crownGlow.emissiveIntensity = state.mode === 'maquette' ? 0 : (0.35 + duskFactor * 1.4) * pulse;
+
+        // Smooth damped camera preset motion
+        if (state.cameraPreset && !userInteracting) {
+          desiredPos.set(...state.cameraPreset.position);
+          desiredTarget.set(...state.cameraPreset.target);
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredPos.x, 3.2, dt);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredPos.y, 3.2, dt);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredPos.z, 3.2, dt);
+          controls.target.x = THREE.MathUtils.damp(controls.target.x, desiredTarget.x, 3.6, dt);
+          controls.target.y = THREE.MathUtils.damp(controls.target.y, desiredTarget.y, 3.6, dt);
+          controls.target.z = THREE.MathUtils.damp(controls.target.z, desiredTarget.z, 3.6, dt);
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      return {
+        setState(partial) {
+          Object.assign(state, partial);
+          applySolarAndMaterials();
+        },
+        dispose() {
+          cancelAnimationFrame(rafId);
+          resizeObserver.disconnect();
+          renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+          renderer.domElement.removeEventListener('pointerup', onPointerUp);
+          controls.dispose();
+          textures.dispose();
+          Object.values(mats).forEach((m) => m.dispose());
+          envRT.dispose();
+          pmrem.dispose();
+          renderer.dispose();
+          container.innerHTML = '';
+        },
+      };
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* 4. MAIN INTERACTIVE 3D SOLAR STUDY CONTROLLER                          */
+    /* ---------------------------------------------------------------------- */
+    let mainMode = 'render';
+    let mainSunHour = 16.8;
+    let mainActiveZone = null;
+    let isSunPlaying = false;
+    let sunCycleRaf = 0;
+
+    const mainStageEl = document.getElementById('three-stage');
+    const mainScene = createD7Scene(mainStageEl, {
+      onZoneClick: (idx) => selectZone(idx),
+    });
+
+    const telemetryTime = document.getElementById('telemetry-time');
+    const telemetryPhase = document.getElementById('telemetry-phase');
+    const solarSlider = document.getElementById('solar-slider');
+    const btnSunCycle = document.getElementById('btn-sun-cycle');
+    const zoneListEl = document.getElementById('zone-list');
+    const btnResetZone = document.getElementById('btn-reset-zone');
+
+    function updateSunUI(hour) {
+      mainSunHour = hour;
+      solarSlider.value = hour.toFixed(1);
+      telemetryTime.textContent = `SOLAR TIME ${formatSolarTime(hour)}`;
+      telemetryPhase.textContent = getSolarPhase(hour);
+      mainScene.setState({ sunHour: hour });
+    }
+
+    function renderZoneList() {
+      zoneListEl.innerHTML = '';
+      btnResetZone.classList.toggle('hidden', mainActiveZone === null);
+      [...TOWER_ZONES].reverse().forEach((zone, revIdx) => {
+        const realIdx = TOWER_ZONES.length - 1 - revIdx;
+        const selected = mainActiveZone === realIdx;
+        const btn = document.createElement('button');
+        btn.className = `flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left transition ${
+          selected
+            ? 'border-bronze bg-bronze/15 text-ivory'
+            : 'border-transparent bg-obsidian/50 text-ivory-muted hover:border-ivory/15 hover:text-ivory'
+        }`;
+        btn.innerHTML = `<span class="text-xs font-medium">${zone.label}</span><span class="font-mono text-[11px] text-bronze">${zone.floors}</span>`;
+        btn.addEventListener('click', () => selectZone(realIdx));
+        zoneListEl.appendChild(btn);
+      });
+    }
+
+    function selectZone(idx) {
+      if (mainActiveZone === idx) {
+        mainActiveZone = null;
+        mainScene.setState({ activeZoneIndex: null, cameraPreset: { position: [25, 16, 27], target: [0, 10.5, 0] } });
+      } else {
+        mainActiveZone = idx;
+        const zone = TOWER_ZONES[idx];
+        const focusY = zone.yStart + zone.height * 0.5 + (mainMode === 'exploded' ? idx * 1.05 : 0);
+        mainScene.setState({
+          activeZoneIndex: idx,
+          cameraPreset: { position: [20, Math.max(6, focusY + 4), 21], target: [0, focusY, 0] },
+        });
+      }
+      renderZoneList();
+    }
+
+    btnResetZone.addEventListener('click', () => {
+      mainActiveZone = null;
+      mainScene.setState({ activeZoneIndex: null, cameraPreset: { position: [25, 16, 27], target: [0, 10.5, 0] } });
+      renderZoneList();
+    });
+
+    // Mode switcher
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mainMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          const active = b.dataset.mode === mainMode;
+          b.className = active
+            ? 'mode-btn rounded-full bg-bronze px-4 py-2 font-medium uppercase tracking-wider text-obsidian transition'
+            : 'mode-btn rounded-full px-4 py-2 uppercase tracking-wider text-ivory-muted transition hover:text-ivory';
+        });
+        mainScene.setState({ mode: mainMode });
+      });
+    });
+
+    // Solar slider & cycle
+    solarSlider.addEventListener('input', (e) => {
+      if (isSunPlaying) toggleSunCycle(false);
+      updateSunUI(parseFloat(e.target.value));
+    });
+
+    function toggleSunCycle(force) {
+      isSunPlaying = force !== undefined ? force : !isSunPlaying;
+      btnSunCycle.innerHTML = isSunPlaying
+        ? '<i data-lucide="pause" class="h-3 w-3"></i><span>STOP</span>'
+        : '<i data-lucide="play" class="h-3 w-3"></i><span>CYCLE</span>';
+      if (window.lucide) window.lucide.createIcons();
+
+      if (isSunPlaying) {
+        let last = performance.now();
+        const step = (now) => {
+          if (!isSunPlaying) return;
+          const dt = (now - last) / 1000;
+          last = now;
+          let next = mainSunHour + dt * 0.9;
+          if (next > 18.5) next = 7.0;
+          updateSunUI(next);
+          sunCycleRaf = requestAnimationFrame(step);
+        };
+        sunCycleRaf = requestAnimationFrame(step);
+      } else {
+        cancelAnimationFrame(sunCycleRaf);
+      }
+    }
+    btnSunCycle.addEventListener('click', () => toggleSunCycle());
+
+    renderZoneList();
+    updateSunUI(mainSunHour);
+
+    /* ---------------------------------------------------------------------- */
+    /* 5. LIGHT COMPARE (DUSK VS DAYLIGHT) SLIDER                             */
+    /* ---------------------------------------------------------------------- */
+    const compareStage = document.getElementById('compare-stage');
+    const compareClip = document.getElementById('compare-clip');
+    const compareLine = document.getElementById('compare-line');
+    const imgDusk = document.getElementById('compare-img-dusk');
+    const imgDay = document.getElementById('compare-img-day');
+    const fbDusk = document.getElementById('compare-fallback-dusk');
+    const fbDay = document.getElementById('compare-fallback-day');
+
+    imgDusk.addEventListener('error', () => { imgDusk.classList.add('hidden'); fbDusk.classList.remove('hidden'); fbDusk.classList.add('flex'); });
+    imgDay.addEventListener('error', () => { imgDay.classList.add('hidden'); fbDay.classList.remove('hidden'); fbDay.classList.add('flex'); });
+
+    let isDraggingCompare = false;
+    function setComparePos(clientX) {
+      const rect = compareStage.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      compareClip.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      compareLine.style.left = `${pct}%`;
+    }
+
+    compareStage.addEventListener('pointerdown', (e) => {
+      isDraggingCompare = true;
+      compareStage.setPointerCapture(e.pointerId);
+      setComparePos(e.clientX);
+    });
+    compareStage.addEventListener('pointermove', (e) => {
+      if (isDraggingCompare) setComparePos(e.clientX);
+    });
+    compareStage.addEventListener('pointerup', () => { isDraggingCompare = false; });
+
+    /* ---------------------------------------------------------------------- */
+    /* 6. IMAGE PLATE HELPER + UNITS + INTERIORS + BOARDS + LIGHTBOX          */
+    /* ---------------------------------------------------------------------- */
+    function createPlateImageHTML(src, alt, imgClass = 'h-full w-full object-cover') {
+      return `
+        <img src="${src}" alt="${alt}" loading="lazy" decoding="async"
+          class="${imgClass}"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div style="display:none" class="h-full w-full flex-col items-center justify-center p-6 text-center arch-grid-bg">
+          <span class="font-mono text-[10px] tracking-[0.25em] text-bronze uppercase">Architectural Plate</span>
+          <span class="mt-2 font-serif text-lg text-ivory">${alt}</span>
+          <span class="mt-1 font-mono text-[11px] text-ivory-muted">${src}</span>
+        </div>
+      `;
+    }
+
+    // Units Section
+    let activeUnitIdx = 0;
+    let unitView = 'plan';
+    const unitCardsEl = document.getElementById('unit-cards');
+    const unitViewerEl = document.getElementById('unit-viewer');
+    const unitCaptionName = document.getElementById('unit-caption-name');
+    const unitCaptionMeta = document.getElementById('unit-caption-meta');
+    const btnUnitPlan = document.getElementById('btn-unit-plan');
+    const btnUnitAxo = document.getElementById('btn-unit-axo');
+
+    function renderUnits() {
+      unitCardsEl.innerHTML = '';
+      UNIT_TYPOLOGIES.forEach((u, idx) => {
+        const active = idx === activeUnitIdx;
+        const btn = document.createElement('button');
+        btn.className = `w-full rounded-xl border p-5 text-left transition ${
+          active ? 'border-bronze bg-bronze/10' : 'border-ivory/10 bg-obsidian-soft/50 hover:border-ivory/25'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-baseline justify-between">
+            <span class="font-serif text-xl text-ivory">${u.name}</span>
+            <span class="font-mono text-xs text-bronze">${u.area}</span>
+          </div>
+          <p class="mt-1 text-xs text-ivory-muted">${u.typeTh}</p>
+          <div class="mt-3 flex items-center gap-3 font-mono text-[11px] text-ivory-muted">
+            <span>${u.beds}</span><span>·</span><span>${u.orientation}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => { activeUnitIdx = idx; renderUnits(); });
+        unitCardsEl.appendChild(btn);
+      });
+
+      const u = UNIT_TYPOLOGIES[activeUnitIdx];
+      const src = unitView === 'plan' ? u.planImg : u.axoImg;
+      unitViewerEl.innerHTML = createPlateImageHTML(src, `${u.name} — ${unitView.toUpperCase()}`, 'h-full w-full object-contain');
+      unitCaptionName.textContent = u.name;
+      unitCaptionMeta.textContent = `${u.area} · ${unitView === 'plan' ? '2D ARCHITECTURAL PLAN' : '3D AXONOMETRIC CUT'}`;
+
+      btnUnitPlan.className = unitView === 'plan'
+        ? 'rounded-full bg-bronze px-4 py-2 font-medium uppercase tracking-wider text-obsidian transition'
+        : 'rounded-full px-4 py-2 uppercase tracking-wider text-ivory-muted transition hover:text-ivory';
+      btnUnitAxo.className = unitView === 'axo'
+        ? 'rounded-full bg-bronze px-4 py-2 font-medium uppercase tracking-wider text-obsidian transition'
+        : 'rounded-full px-4 py-2 uppercase tracking-wider text-ivory-muted transition hover:text-ivory';
+    }
+
+    btnUnitPlan.addEventListener('click', () => { unitView = 'plan'; renderUnits(); });
+    btnUnitAxo.addEventListener('click', () => { unitView = 'axo'; renderUnits(); });
+    renderUnits();
+
+    // Lightbox
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxMedia = document.getElementById('lightbox-media');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    function openLightbox(plate) {
+      lightboxTitle.textContent = plate.title;
+      lightboxCaption.textContent = plate.caption;
+      lightboxMedia.innerHTML = createPlateImageHTML(plate.src, plate.title, 'max-h-[74vh] w-auto object-contain');
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('btn-close-lightbox').addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+
+    // Interiors Grid
+    const interiorsGrid = document.getElementById('interiors-grid');
+    INTERIOR_PLATES.forEach((plate, i) => {
+      const fig = document.createElement('figure');
+      fig.className = 'group cursor-pointer overflow-hidden rounded-xl border border-ivory/10 bg-obsidian-soft';
+      fig.innerHTML = `
+        <div class="relative aspect-[4/3] overflow-hidden">
+          ${createPlateImageHTML(plate.src, plate.title, 'h-full w-full object-cover transition duration-700 group-hover:scale-105')}
+          <div class="absolute right-3 bottom-3 rounded-full bg-obsidian/70 p-2 text-ivory opacity-0 backdrop-blur-sm transition group-hover:opacity-100">
+            <i data-lucide="expand" class="h-4 w-4"></i>
+          </div>
+        </div>
+        <figcaption class="p-4">
+          <div class="flex items-center justify-between font-mono text-[10px] tracking-widest text-bronze">
+            <span>FIG. 0${i + 1}</span><span>INTERIOR</span>
+          </div>
+          <h3 class="mt-1 font-serif text-xl text-ivory">${plate.title}</h3>
+          <p class="mt-1 text-xs text-ivory-muted">${plate.caption}</p>
+        </figcaption>
+      `;
+      fig.addEventListener('click', () => openLightbox(plate));
+      interiorsGrid.appendChild(fig);
+    });
+
+    // Boards Grid
+    const boardsGrid = document.getElementById('boards-grid');
+    ARCH_BOARDS.forEach((board, idx) => {
+      const art = document.createElement('article');
+      art.className = `group cursor-pointer overflow-hidden rounded-xl border border-ivory/10 bg-obsidian-soft ${idx === 0 ? 'md:col-span-2' : ''}`;
+      art.innerHTML = `
+        <div class="relative overflow-hidden ${idx === 0 ? 'aspect-[21/9]' : 'aspect-[16/10]'}">
+          ${createPlateImageHTML(board.src, board.title, 'h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]')}
+        </div>
+        <div class="flex items-center justify-between p-5">
+          <div>
+            <h3 class="font-serif text-xl text-ivory">${board.title}</h3>
+            <p class="mt-0.5 text-xs text-ivory-muted">${board.caption}</p>
+          </div>
+          <i data-lucide="expand" class="h-4 w-4 text-bronze transition group-hover:scale-110"></i>
+        </div>
+      `;
+      art.addEventListener('click', () => openLightbox(board));
+      boardsGrid.appendChild(art);
+    });
+
+    /* ---------------------------------------------------------------------- */
+    /* 7. FULLSCREEN 10-SCENE CINEMA PRESENTATION ENGINE                      */
+    /* ---------------------------------------------------------------------- */
+    const cinemaModal = document.getElementById('cinema-modal');
+    const cinemaStageEl = document.getElementById('cinema-stage');
+    const cinemaTelemetry = document.getElementById('cinema-telemetry');
+    const cinemaCode = document.getElementById('cinema-code');
+    const cinemaSubth = document.getElementById('cinema-subth');
+    const cinemaTitle = document.getElementById('cinema-title');
+    const cinemaNarrative = document.getElementById('cinema-narrative');
+    const cinemaSegmentsEl = document.getElementById('cinema-segments');
+    const btnCinemaToggle = document.getElementById('btn-cinema-toggle');
+
+    let cinemaSceneEngine = null;
+    let cinemaIdx = 0;
+    let cinemaPlaying = true;
+    let cinemaProgress = 0;
+    let cinemaRaf = 0;
+    let cinemaLastTs = 0;
+
+    // Build 10 clickable timeline bars
+    const segmentFills = [];
+    CINEMA_SCENES.forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.title = `${sc.code}. ${sc.title}`;
+      btn.className = 'group relative flex h-6 items-center';
+      btn.innerHTML = '<span class="block h-1 w-full overflow-hidden rounded-full bg-ivory/15 transition group-hover:h-1.5"><span class="block h-full bg-bronze" style="width:0%"></span></span>';
+      btn.addEventListener('click', () => {
+        cinemaIdx = idx;
+        cinemaProgress = 0;
+        applyCinemaScene();
+      });
+      cinemaSegmentsEl.appendChild(btn);
+      segmentFills.push(btn.querySelector('span > span'));
+    });
+
+    function updateCinemaBars() {
+      segmentFills.forEach((bar, idx) => {
+        const pct = idx < cinemaIdx ? 100 : idx === cinemaIdx ? Math.min(cinemaProgress * 100, 100) : 0;
+        bar.style.width = `${pct}%`;
+      });
+    }
+
+    function applyCinemaScene() {
+      const sc = CINEMA_SCENES[cinemaIdx];
+      cinemaTelemetry.textContent = `${formatSolarTime(sc.sunHour)} · ${sc.mode.toUpperCase()}`;
+      cinemaCode.textContent = `SCENE ${sc.code} / 10`;
+      cinemaSubth.textContent = sc.subtitleTh;
+      cinemaTitle.textContent = sc.title;
+      cinemaNarrative.textContent = sc.narrative;
+      if (cinemaSceneEngine) {
+        cinemaSceneEngine.setState({
+          mode: sc.mode,
+          sunHour: sc.sunHour,
+          activeZoneIndex: sc.activeZoneIndex,
+          cameraPreset: sc.camera,
+        });
+      }
+      updateCinemaBars();
+    }
+
+    function updateCinemaPlayBtn() {
+      btnCinemaToggle.innerHTML = cinemaPlaying
+        ? '<i data-lucide="pause" class="h-3.5 w-3.5"></i><span>PAUSE</span>'
+        : '<i data-lucide="play" class="h-3.5 w-3.5"></i><span>PLAY</span>';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function cinemaTick(now) {
+      if (!cinemaSceneEngine) return;
+      const dt = (now - cinemaLastTs) / 1000;
+      cinemaLastTs = now;
+      if (cinemaPlaying) {
+        cinemaProgress += dt / CINEMA_SCENES[cinemaIdx].durationSec;
+        if (cinemaProgress >= 1) {
+          cinemaIdx = (cinemaIdx + 1) % CINEMA_SCENES.length;
+          cinemaProgress = 0;
+          applyCinemaScene();
+        } else {
+          updateCinemaBars();
+        }
+      }
+      cinemaRaf = requestAnimationFrame(cinemaTick);
+    }
+
+    function openCinema() {
+      cinemaModal.classList.remove('hidden');
+      cinemaModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      cinemaIdx = 0;
+      cinemaProgress = 0;
+      cinemaPlaying = true;
+      updateCinemaPlayBtn();
+
+      if (!cinemaSceneEngine) {
+        cinemaSceneEngine = createD7Scene(cinemaStageEl);
+      }
+      applyCinemaScene();
+      cinemaLastTs = performance.now();
+      cancelAnimationFrame(cinemaRaf);
+      cinemaRaf = requestAnimationFrame(cinemaTick);
+    }
+
+    function closeCinema() {
+      cancelAnimationFrame(cinemaRaf);
+      if (cinemaSceneEngine) {
+        cinemaSceneEngine.dispose();
+        cinemaSceneEngine = null;
+      }
+      cinemaModal.classList.add('hidden');
+      cinemaModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('btn-open-cinema-nav').addEventListener('click', openCinema);
+    document.getElementById('btn-open-cinema-hero').addEventListener('click', openCinema);
+    document.getElementById('btn-close-cinema').addEventListener('click', closeCinema);
+
+    btnCinemaToggle.addEventListener('click', () => {
+      cinemaPlaying = !cinemaPlaying;
+      updateCinemaPlayBtn();
+    });
+    document.getElementById('btn-cinema-next').addEventListener('click', () => {
+      cinemaIdx = (cinemaIdx + 1) % CINEMA_SCENES.length;
+      cinemaProgress = 0;
+      applyCinemaScene();
+    });
+    document.getElementById('btn-cinema-prev').addEventListener('click', () => {
+      cinemaIdx = (cinemaIdx - 1 + CINEMA_SCENES.length) % CINEMA_SCENES.length;
+      cinemaProgress = 0;
+      applyCinemaScene();
+    });
+
+    // Keyboard shortcuts for Cinema & Lightbox
+    window.addEventListener('keydown', (e) => {
+      if (!lightboxModal.classList.contains('hidden') && e.key === 'Escape') {
+        closeLightbox();
+        return;
+      }
+      if (cinemaModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeCinema();
+      if (e.key === ' ') {
+        e.preventDefault();
+        cinemaPlaying = !cinemaPlaying;
+        updateCinemaPlayBtn();
+      }
+      if (e.key === 'ArrowRight') {
+        cinemaIdx = (cinemaIdx + 1) % CINEMA_SCENES.length;
+        cinemaProgress = 0;
+        applyCinemaScene();
+      }
+      if (e.key === 'ArrowLeft') {
+        cinemaIdx = (cinemaIdx - 1 + CINEMA_SCENES.length) % CINEMA_SCENES.length;
+        cinemaProgress = 0;
+        applyCinemaScene();
+      }
+    });
+
+    // Re-render dynamically added Lucide icons
+    if (window.lucide) window.lucide.createIcons();
+
+    /* ---------------------------------------------------------------------- */
+    /* 8. GSAP + SCROLLTRIGGER REVEAL ANIMATIONS                              */
+    /* ---------------------------------------------------------------------- */
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.gsap.from('.hero-stagger', {
+        y: 28, opacity: 0, duration: 0.95, stagger: 0.1, ease: 'power3.out',
+      });
+      window.gsap.utils.toArray('.monograph-reveal').forEach((sec) => {
+        window.gsap.from(sec, {
+          y: 34, opacity: 0, duration: 0.85, ease: 'power2.out',
+          scrollTrigger: { trigger: sec, start: 'top 84%', once: true },
+        });
+      });
+    }
+  </script>
+</body>
+</html>
